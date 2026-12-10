@@ -6,8 +6,17 @@ class History {
   final String label;
   final double confidence;
   final String timestamp;
+  final String imagePath; // Tambahan Baru
+  final String probabilities; // Tambahan Baru (Format JSON)
 
-  History({this.id, required this.label, required this.confidence, required this.timestamp});
+  History({
+    this.id, 
+    required this.label, 
+    required this.confidence, 
+    required this.timestamp,
+    required this.imagePath,
+    required this.probabilities,
+  });
 
   Map<String, dynamic> toMap() {
     return {
@@ -15,6 +24,8 @@ class History {
       'label': label,
       'confidence': confidence,
       'timestamp': timestamp,
+      'imagePath': imagePath,
+      'probabilities': probabilities,
     };
   }
 }
@@ -33,17 +44,19 @@ class DatabaseHelper {
   }
 
   Future<Database> _initDB() async {
-    String path = join(await getDatabasesPath(), 'aquascan_history.db');
+    String path = join(await getDatabasesPath(), 'aquascan_history_v2.db'); // Nama DB diubah agar fresh
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             label TEXT,
             confidence REAL,
-            timestamp TEXT
+            timestamp TEXT,
+            imagePath TEXT,
+            probabilities TEXT
           )
         ''');
       },
@@ -63,6 +76,13 @@ class DatabaseHelper {
       label: map['label'] as String,
       confidence: map['confidence'] as double,
       timestamp: map['timestamp'] as String,
+      imagePath: map['imagePath'] as String,
+      probabilities: map['probabilities'] as String,
     )).toList();
+  }
+  
+  Future<int> deleteHistory(int id) async {
+    final db = await database;
+    return await db.delete('history', where: 'id = ?', whereArgs: [id]);
   }
 }

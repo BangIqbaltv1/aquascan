@@ -3,6 +3,19 @@ allprojects {
         google()
         mavenCentral()
     }
+    
+    // Paksa semua plugin (termasuk tflite_flutter) pakai Java 17
+    tasks.withType<JavaCompile>().configureEach {
+        sourceCompatibility = "17"
+        targetCompatibility = "17"
+    }
+    
+    // Paksa semua plugin pakai Kotlin 17
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
+    }
 }
 
 val newBuildDir: Directory =
@@ -15,8 +28,6 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
-
-// 2. BARU KEMUDIAN evaluasi app
 subprojects {
     project.evaluationDependsOn(":app")
 }
