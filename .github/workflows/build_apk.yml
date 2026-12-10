@@ -1,0 +1,42 @@
+name: Build AquaScan APK
+
+on:
+  push:
+    branches: [ "main", "master", "iqbal_dev" ] # Menyesuaikan dengan branch kamu
+  pull_request:
+    branches: [ "main", "master", "iqbal_dev" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Set up Java JDK 17
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'zulu'
+        java-version: '17'
+
+    - name: Set up Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        channel: 'stable'
+        cache: true
+
+    - name: Get Dependencies
+      run: flutter pub get
+
+    - name: Build APK (Release)
+      run: flutter build apk --release
+
+    - name: Rename APK
+      run: mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/AquaScan_v1.0.apk
+
+    - name: Upload APK Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: AquaScan-Release-APK
+        path: build/app/outputs/flutter-apk/AquaScan_v1.0.apk
