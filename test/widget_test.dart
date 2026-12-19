@@ -1,30 +1,36 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:aquascan_app/main.dart';
+import 'package:aquascan_app/features/history/data/models/history_model.dart';
+import 'package:aquascan_app/features/scan/presentation/cubit/scan_state.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  test('HistoryModel toMap dan fromMap berjalan benar', () {
+    final model = HistoryModel(
+      label: 'natural_polution',
+      confidence: 0.95,
+      timestamp: '2026-12-19 10:00:00',
+      imagePath: '/tmp/aqua.jpg',
+      probabilities: '{"natural_polution":0.95}',
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    final map = model.toMap();
+    final parsed = HistoryModel.fromMap({...map, 'id': 1});
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(parsed.id, 1);
+    expect(parsed.label, 'natural_polution');
+    expect(parsed.confidence, 0.95);
+    expect(parsed.imagePath, '/tmp/aqua.jpg');
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('ScanState copyWith memperbarui state dengan benar', () {
+    const state = ScanState(isModelLoaded: true);
+    final updated = state.copyWith(
+      imagePath: '/tmp/img.jpg',
+      results: {'natural_polution': 0.9},
+      isAnalyzing: false,
+    );
+
+    expect(updated.isModelLoaded, true);
+    expect(updated.imagePath, '/tmp/img.jpg');
+    expect(updated.results?['natural_polution'], 0.9);
   });
 }
