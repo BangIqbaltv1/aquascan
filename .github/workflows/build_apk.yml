@@ -46,8 +46,9 @@ jobs:
     - name: Prepare APK
       run: |
         mkdir -p dist
+        SAFE_REF_NAME=$(echo "${GITHUB_REF_NAME}" | tr '/' '-')
         cp build/app/outputs/flutter-apk/app-release.apk \
-          dist/AquaScan_${GITHUB_REF_NAME}.apk
+          "dist/AquaScan_${SAFE_REF_NAME}.apk"
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
