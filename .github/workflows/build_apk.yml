@@ -2,9 +2,14 @@ name: Build AquaScan APK
 
 on:
   push:
-    branches: [ "main", "master", "iqbal_dev" ] # Menyesuaikan dengan branch kamu
+    branches: [ "main", "master", "iqbal_dev" ]
+    tags:
+      - 'v*'
   pull_request:
     branches: [ "main", "master", "iqbal_dev" ]
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -29,14 +34,30 @@ jobs:
     - name: Get Dependencies
       run: flutter pub get
 
+    - name: Analyze Code
+      run: flutter analyze
+
+    - name: Run Tests
+      run: flutter test
+
     - name: Build APK (Release)
       run: flutter build apk --release
 
-    - name: Rename APK
-      run: mv build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/AquaScan_v1.0.apk
+    - name: Prepare APK
+      run: |
+        mkdir -p dist
+        cp build/app/outputs/flutter-apk/app-release.apk \
+          dist/AquaScan_${GITHUB_REF_NAME}.apk
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
         name: AquaScan-Release-APK
-        path: build/app/outputs/flutter-apk/AquaScan_v1.0.apk
+        path: dist/*.apk
+
+    - name: Publish GitHub Release
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v2
+      with:
+        files: dist/*.apk
+        generate_release_notes: true
